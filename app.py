@@ -1,10 +1,12 @@
 import hashlib
+import subprocess
 
 import pandas as pd
 import streamlit as st
 
 from bill_app.checks import check_bill
 from bill_app.editor import add_column, clean, millions, money, recalculate, remove_column
+from bill_app.export import make_pdf, make_word
 from bill_app.reader import find_problems, read_bill
 
 EDITABLE = ["Description", "Quantity", "Unit", "Rate"]
@@ -26,11 +28,11 @@ if state.get("file_id") != file_id:
     except ValueError as error:
         st.error(str(error))
         st.stop()
-    state.update(file_id=file_id, original=bill, extras=[], version=0,
-                 base=[{k: item[k] for k in EDITABLE} for item in bill["items"]])
+    state.update(file_id=file_id, original=bill, extras=bill["extras"], version=0, files=None,
+                 base=[{k: item[k] for k in EDITABLE + bill["extras"]} for item in bill["items"]])
 
 original = state.original
-header = {key: st.text_input(label, original[key], key=f"{key}-{file_id}")
+header = {key: (st.text_area if key == "client" else st.text_input)(label, original[key], key=f"{key}-{file_id}")
           for key, label in LABELS.items()}
 with st.expander("Problems in the uploaded file"):
     for problem in find_problems(original) or ["None found."]:
@@ -71,3 +73,20 @@ st.text(f"Total (Millions): {millions(total)}")
 for warning in warnings:
     st.warning(warning)
 state.result = {**header, "items": rows, "extras": state.extras, "total": total}
+
+st.subheader("Download")
+signature = repr(state.result)
+if st.button("Prepare Word and PDF"):
+    try:
+        with st.spinner("Preparing files"):
+            word, failed = make_word(data, state.result)
+            state.files = (signature, word, make_pdf(word), failed)
+    except (OSError, subprocess.SubprocessError):
+        st.error("The PDF could not be made. Check that LibreOffice is installed.")
+if state.files and state.files[0] == signature:
+    _, word, pdf, failed = state.files
+    for key in failed:
+        st.warning(f"{LABELS[key]} could not be changed. Edit it in the downloaded Word file.")
+    stem = "".join(c if c.isalnum() or c in "-_" else "-" for c in header["bill_no"]) or "bill"
+    st.download_button("Download Word", word, f"{stem}.docx")
+    st.download_button("Download PDF", pdf, f"{stem}.pdf", "application/pdf")

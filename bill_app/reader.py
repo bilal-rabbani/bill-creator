@@ -32,33 +32,45 @@ def read_header(document):
     bill_no = find(r"Bill\s*No\.?[\s:]*(\S+)", text)
     date = find(r"Date\s*:\s*(\d{1,2}[-./]\d{1,2}[-./]\d{2,4})", text)
     clean = re.sub(r"Bill\s*No\.?[\s:]*\S+|Date\s*:\s*[\d./-]+", "", text, flags=re.I)
+    match = re.search(r"\bTo\s*,(.*?)Project\s*:", clean, re.I | re.S)
+    client = match[1] if match else ""
+    project = re.search(r"Project\s*:\s*([^\n]+)", clean, re.I)
     return {
-        "client": find(r"\bTo\s*,(.*?)Project\s*:", clean),
-        "project": find(r"Project\s*:\s*([^\n]+)", clean),
+        "client": "\n".join(line.strip() for line in client.split("\n") if line.strip()),
+        "project": project[1].strip() if project else "",
         "bill_no": bill_no,
         "date": date,
     }
 
 
-def read_bill(data: bytes):
-    document = Document(BytesIO(data))
+def find_table(document):
     for table in document.tables:
         titles = [re.sub(r"\s", "", c.text).lower() for c in table.rows[0].cells]
         if {"description", "quantity", "rate", "amount"} <= set(titles):
-            break
-    else:
-        raise ValueError("No item table with Description, Quantity, Rate and Amount columns was found.")
+            return table
+    raise ValueError("No item table with Description, Quantity, Rate and Amount columns was found.")
+
+
+def read_bill(data: bytes):
+    document = Document(BytesIO(data))
+    table = find_table(document)
+    names = [c.text.strip() for c in table.rows[0].cells]
+    titles = [re.sub(r"\s", "", c).lower() for c in names]
+    extras = [n for n, t in zip(names, titles)
+              if t not in {"s/no", "s.no", "sno", "ser", "description", "quantity", "unit", "rate", "amount"}]
     column = {name: titles.index(name) for name in ("description", "quantity", "rate", "amount")}
     items, total = [], None
     for row in table.rows[1:]:
         cells = [c.text.strip() for c in row.cells]
         if not any(cells):
             continue
-        if any(c.lower().startswith("total") for c in cells):
+        if cells[0].lower().startswith("total"):
             if "million" not in " ".join(cells).lower():
                 total = number(cells[-1])
             continue
         quantity, unit = split_quantity(cells[column["quantity"]])
+        if "unit" in titles:
+            quantity, unit = cells[column["quantity"]], cells[titles.index("unit")]
         items.append({
             "S/No": cells[0],
             "Description": " ".join(cells[column["description"]].split()),
@@ -66,8 +78,9 @@ def read_bill(data: bytes):
             "Unit": unit,
             "Rate": cells[column["rate"]],
             "Amount": cells[column["amount"]],
+            **{n: cells[names.index(n)] for n in extras},
         })
-    return {**read_header(document), "items": items, "total": total}
+    return {**read_header(document), "items": items, "total": total, "extras": extras}
 
 
 def find_problems(bill):

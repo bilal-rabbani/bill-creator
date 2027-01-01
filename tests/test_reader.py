@@ -11,7 +11,7 @@ def dummy(tmp_path):
 def test_header_is_read(tmp_path):
     bill = dummy(tmp_path)
     assert [bill[k] for k in ("client", "project", "bill_no", "date")] == [
-        "Mr. Test Client Test City", "Demo Building", "TEST-01", "01-01-2027"]
+        "Mr. Test Client\nTest City", "Demo Building", "TEST-01", "01-01-2027"]
 
 
 def test_every_row_is_read(tmp_path):
