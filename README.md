@@ -2,7 +2,7 @@
 
 Edit a Word bill and download it as Word or PDF.
 
-**Status:** Part 1 of 6 (setup). The app accepts a `.docx` file; reading and editing come next.
+**Status:** Part 2 of 6. The app reads a bill and flags problems; editing comes next.
 
 ## Run
     pip install -r requirements.txt

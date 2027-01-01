@@ -14,8 +14,8 @@ def make(path="sample_data/dummy_bill.docx"):
     doc = Document()
     doc.sections[0].header.paragraphs[0].text = "Example Contractors"
     doc.sections[0].footer.paragraphs[0].text = "Office: 1 Example Street"
-    for line in ("To, Mr. Test Client", "Project: Demo Building",
-                 "Bill No.: TEST-01", "Date: 01-01-2027"):
+    for line in ("\tTo, Mr. Test Client", "\tTest City\tBill No. : TEST-01", "Project:",
+                 "Demo Building          Date: 01-01-2027", "Additional BILL"):
         doc.add_paragraph(line)
     table = doc.add_table(rows=1, cols=5, style="Table Grid")
     for cell, text in zip(table.rows[0].cells, ("S/No", "Description", "Quantity", "Rate", "Amount")):
