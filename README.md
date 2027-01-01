@@ -2,7 +2,7 @@
 
 Edit a Word bill and download it as Word or PDF.
 
-**Status:** Part 2 of 6. The app reads a bill and flags problems; editing comes next.
+**Status:** Part 3 of 6. The app reads and edits a bill; Word and PDF export come next.
 
 ## Run
     pip install -r requirements.txt
