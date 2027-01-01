@@ -1,0 +1,13 @@
+# bills and exports must never reach the public repo
+*.docx
+*.doc
+*.pdf
+*.xlsx
+# secrets
+.env
+.streamlit/secrets.toml
+# temporary files
+__pycache__/
+.pytest_cache/
+*.log
+report.xml
