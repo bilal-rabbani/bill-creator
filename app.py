@@ -4,6 +4,7 @@ import subprocess
 import pandas as pd
 import streamlit as st
 
+from bill_app.assistant import show_assistant
 from bill_app.checks import check_bill
 from bill_app.editor import add_column, clean, millions, money, recalculate, remove_column
 from bill_app.export import make_pdf, make_word
@@ -28,11 +29,15 @@ if state.get("file_id") != file_id:
     except ValueError as error:
         st.error(str(error))
         st.stop()
-    state.update(file_id=file_id, original=bill, extras=bill["extras"], version=0, files=None,
+    state.update(pending=None, header_changes={}, file_id=file_id, original=bill, extras=bill["extras"], version=0, files=None,
                  base=[{k: item[k] for k in EDITABLE + bill["extras"]} for item in bill["items"]])
 
 original = state.original
-header = {key: (st.text_area if key == "client" else st.text_input)(label, original[key], key=f"{key}-{file_id}")
+for key, value in state.pop("header_changes", {}).items():
+    state[f"{key}-{file_id}"] = value
+for key in LABELS:
+    state.setdefault(f"{key}-{file_id}", original[key])
+header = {key: (st.text_area if key == "client" else st.text_input)(label, key=f"{key}-{file_id}")
           for key, label in LABELS.items()}
 with st.expander("Problems in the uploaded file"):
     for problem in find_problems(original) or ["None found."]:
@@ -41,7 +46,7 @@ with st.expander("Problems in the uploaded file"):
 st.subheader("Edit items")
 st.caption("Add a row at the bottom. To delete, select the row and press the bin icon.")
 frame = pd.DataFrame(state.base, columns=EDITABLE + state.extras, dtype=str)
-edited = st.data_editor(frame, num_rows="dynamic", use_container_width=True,
+edited = st.data_editor(frame, num_rows="dynamic", width="stretch",
                         key=f"editor-{file_id}-{state.version}")
 current = [{k: clean(v) for k, v in row.items()} for row in edited.to_dict("records")]
 
@@ -65,9 +70,11 @@ if state.extras:
     if right.button("Remove column"):
         change_columns(remove_column, chosen)
 
+show_assistant(current)
+
 rows, total, warnings = recalculate(current, state.extras)
 st.subheader("Updated bill")
-st.dataframe(rows, hide_index=True, use_container_width=True)
+st.dataframe(rows, hide_index=True, width="stretch")
 st.text(f"Total: PKR {money(total)}")
 st.text(f"Total (Millions): {millions(total)}")
 for warning in warnings:

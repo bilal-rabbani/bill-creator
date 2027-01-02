@@ -1,7 +1,10 @@
-# Part 4 evaluation (2027-01-01)
+# Part 5 evaluation (2027-01-02)
 
 | Check | Result |
 |---|---|
+| serials refer to the bill before changes | PASS |
+| unclear targets are refused | PASS |
+| nothing changes before approval and no bill data is sent | PASS |
 | amounts and total are correct | PASS |
 | deleting a row renumbers and keeps others | PASS |
 | columns are added and removed | PASS |
@@ -23,4 +26,4 @@
 | no bill files in repo | PASS |
 | no keys in repo | PASS |
 
-**20 of 20 passed.**
+**23 of 23 passed.**

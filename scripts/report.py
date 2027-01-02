@@ -1,4 +1,4 @@
-"""Run the tests and write evaluation/results/part4.md."""
+"""Run the tests and write evaluation/results/part5.md."""
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -7,7 +7,7 @@ from pathlib import Path
 
 code = subprocess.call([sys.executable, "-m", "pytest", "-q", "--junitxml=report.xml"])
 cases = list(ET.parse("report.xml").iter("testcase"))
-lines = [f"# Part 4 evaluation ({date.today()})", "", "| Check | Result |", "|---|---|"]
+lines = [f"# Part 5 evaluation ({date.today()})", "", "| Check | Result |", "|---|---|"]
 passed = 0
 for case in cases:
     bad = {child.tag for child in case} & {"failure", "error", "skipped"}
