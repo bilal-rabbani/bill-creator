@@ -1,16 +1,16 @@
 """The 'type an instruction' section of the app."""
-import os
 import uuid
 
 import streamlit as st
 
 from bill_app.commands import Command, build_graph, describe, groq_parser
+from bill_app.settings import setting
 
 
 def show_assistant(items):
     state = st.session_state
     st.subheader("Type an instruction")
-    key = os.environ.get("GROQ_API_KEY")
+    key = setting("GROQ_API_KEY")
     if not key:
         st.info("Add GROQ_API_KEY to use typed instructions. Table editing works without it.")
         return

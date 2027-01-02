@@ -2,6 +2,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from bill_app.editor import add_column, millions, money, recalculate, remove_column
@@ -39,7 +40,8 @@ def test_number_formats():
     assert millions(Decimal("2351260")) == "2.35"
 
 
-def test_edit_screen_loads(tmp_path):
+def test_edit_screen_loads(tmp_path, monkeypatch):
+    monkeypatch.setattr(st, "file_uploader", st.file_uploader)  # restored after the test
     bill = make(tmp_path / "bill.docx")
     app = Path(__file__).resolve().parents[1] / "app.py"
     script = f'''

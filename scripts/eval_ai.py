@@ -41,7 +41,10 @@ columns = ["S/No", "Description", "Quantity", "Unit", "Rate", "Amount", "Remarks
 lines, passed = ["# Part 5 AI evaluation", "", "| Sentence | Result |", "|---|---|"], 0
 for sentence, expected in CASES:
     try:
-        ok = correct(parse(messages(sentence, columns)).commands, expected)
+        commands = parse(messages(sentence, columns)).commands
+        ok = correct(commands, expected)
+        if not ok:
+            print(sentence, "-> got:", commands)
     except Exception as error:
         print(sentence, "->", type(error).__name__, str(error)[:200])
         ok = False

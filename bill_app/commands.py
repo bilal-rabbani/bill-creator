@@ -12,12 +12,12 @@ MODEL = "openai/gpt-oss-20b"
 PROMPT = """You convert an instruction about a construction bill into actions.
 Columns: {columns}. Header fields: client, project, bill_no, date.
 Use "" for anything that does not apply. Never calculate or invent values.
-All values are text, including numbers, for example "160".
 add_row: description, quantity, unit, rate.
 delete_row: target = serial number or item name.
 set_value: target = serial number or item name, field = column, value.
 add_column or remove_column: field = column name.
-set_header: field = header field, value.
+set_header: field = header field, value. Always use set_header for client, project, bill_no and date.
+Example: "change client to Ahmed" is set_header, field "client", value "Ahmed".
 If the instruction is unclear or is not a bill edit, return no commands."""
 
 
@@ -43,7 +43,8 @@ def messages(instruction, columns):
 def groq_parser(api_key):
     from langchain_groq import ChatGroq
     model = ChatGroq(model=MODEL, api_key=api_key, temperature=0)
-    return model.with_structured_output(Commands, method="json_schema", strict=True).invoke
+    return model.with_structured_output(
+        Commands, method="json_schema", strict=True).with_retry(stop_after_attempt=3).invoke
 
 
 def find_row(items, target):

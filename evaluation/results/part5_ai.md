@@ -18,9 +18,9 @@
 | remove the Remarks column | PASS |
 | change the date to 05-01-2027 | PASS |
 | bill number should be TEST-09 | PASS |
-| set project to Model Town House | FAIL |
+| set project to Model Town House | PASS |
 | change client to Mr. Ali | PASS |
 | delete item 1 and change date to 02-01-2027 | PASS |
 | what is the weather today | PASS |
 
-**19 of 20 correct (95%). Target: 95%.**
+**20 of 20 correct (100%). Target: 95%.**

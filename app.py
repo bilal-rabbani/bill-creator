@@ -9,12 +9,14 @@ from bill_app.checks import check_bill
 from bill_app.editor import add_column, clean, millions, money, recalculate, remove_column
 from bill_app.export import make_pdf, make_word
 from bill_app.reader import find_problems, read_bill
+from bill_app.settings import require_password
 
 EDITABLE = ["Description", "Quantity", "Unit", "Rate"]
 LABELS = {"client": "Client", "project": "Project", "bill_no": "Bill No.", "date": "Date"}
 
 st.set_page_config(page_title="Bill Creator", layout="wide")
 st.title("Bill Creator")
+require_password()
 
 uploaded = st.file_uploader("Upload a Word bill", type=["docx"])
 if not uploaded:
@@ -28,6 +30,9 @@ if state.get("file_id") != file_id:
         bill = read_bill(data)
     except ValueError as error:
         st.error(str(error))
+        st.stop()
+    except Exception:
+        st.error("This bill's layout could not be read. Check that it uses your usual template.")
         st.stop()
     state.update(pending=None, header_changes={}, file_id=file_id, original=bill, extras=bill["extras"], version=0, files=None,
                  base=[{k: item[k] for k in EDITABLE + bill["extras"]} for item in bill["items"]])
@@ -90,6 +95,8 @@ if st.button("Prepare Word and PDF"):
             state.files = (signature, word, make_pdf(word), failed)
     except (OSError, subprocess.SubprocessError):
         st.error("The PDF could not be made. Check that LibreOffice is installed.")
+    except Exception:
+        st.error("The files could not be made. Check that the bill uses your usual template.")
 if state.files and state.files[0] == signature:
     _, word, pdf, failed = state.files
     for key in failed:
